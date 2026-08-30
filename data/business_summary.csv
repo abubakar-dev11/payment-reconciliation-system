@@ -1,0 +1,11 @@
+Metric,Value
+Total Records,5718.0
+Matched,3508.0
+Total Exceptions,2210.0
+Exception Rate (%),38.65
+Missing Payments,713.0
+Amount Mismatches,331.0
+Duplicate Payments,768.0
+Unknown Invoices,334.0
+Invalid Payments,64.0
+Mismatch Financial Impact,736119.51
