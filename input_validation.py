@@ -26,16 +26,6 @@ logger = logging.getLogger(__name__)
 INPUT_FOLDER = "input"
 OUTPUT_FOLDER = "data"
 
-INVOICE_FILE = os.path.join(
-    INPUT_FOLDER,
-    "invoices.csv"
-)
-
-PAYMENT_FILE = os.path.join(
-    INPUT_FOLDER,
-    "payments.csv"
-)
-
 OUTPUT_INVOICE_FILE = os.path.join(
     OUTPUT_FOLDER,
     "invoices.csv"
@@ -274,29 +264,116 @@ def detect_headers(df, header_aliases, file_type):
 
 
 # =========================
+# FIND INPUT FILE
+# =========================
+
+def find_input_file(file_type):
+
+    possible_names = [
+        file_type,
+        f"{file_type}s"
+    ]
+
+    supported_extensions = [
+        ".csv",
+        ".xlsx",
+        ".xls"
+    ]
+
+    for filename in os.listdir(INPUT_FOLDER):
+
+        name, extension = os.path.splitext(filename)
+
+        if extension.lower() not in supported_extensions:
+            continue
+
+        normalized_name = name.lower().strip()
+
+        for possible_name in possible_names:
+
+            if normalized_name == possible_name:
+
+                return os.path.join(
+                    INPUT_FOLDER,
+                    filename
+                )
+
+    return None
+
+
+# =========================
+# LOAD INPUT FILE
+# =========================
+
+def load_input_file(file_path):
+
+    extension = os.path.splitext(
+        file_path
+    )[1].lower()
+
+    try:
+
+        if extension == ".csv":
+
+            return pd.read_csv(file_path)
+
+        elif extension in [".xlsx", ".xls"]:
+
+            return pd.read_excel(file_path)
+
+        else:
+
+            logger.error(
+                f"Unsupported file format: {extension}"
+            )
+
+            return None
+
+    except Exception as error:
+
+        logger.error(
+            f"Failed to load {file_path}: {error}"
+        )
+
+        return None
+
+
+# =========================
 # PROCESS INVOICE
 # =========================
-print("\nFILES INSIDE INPUT FOLDER:")
-print(os.listdir(INPUT_FOLDER))
+
 def process_invoice():
 
-    if not os.path.exists(INVOICE_FILE):
+    invoice_file = find_input_file("invoice")
+
+    if invoice_file is None:
 
         print("❌ Invoice file not found.")
 
         logger.error(
-            f"Invoice file not found: {INVOICE_FILE}"
+            "Invoice file not found in input folder."
         )
 
         return False
 
-    invoices = pd.read_csv(
-        INVOICE_FILE
+    print(
+        f"\nInvoice file detected: "
+        f"{os.path.basename(invoice_file)}"
     )
+
+    invoices = load_input_file(invoice_file)
+
+    if invoices is None:
+
+        print("❌ Could not load invoice file.")
+
+        return False
 
     if invoices.empty:
 
         print("❌ Invoice file is empty.")
+
+        logger.error("Invoice file is empty.")
 
         return False
 
@@ -357,23 +434,36 @@ def process_invoice():
 
 def process_payment():
 
-    if not os.path.exists(PAYMENT_FILE):
+    payment_file = find_input_file("payment")
+
+    if payment_file is None:
 
         print("❌ Payment file not found.")
 
         logger.error(
-            f"Payment file not found: {PAYMENT_FILE}"
+            "Payment file not found in input folder."
         )
 
         return False
 
-    payments = pd.read_csv(
-        PAYMENT_FILE
+    print(
+        f"\nPayment file detected: "
+        f"{os.path.basename(payment_file)}"
     )
+
+    payments = load_input_file(payment_file)
+
+    if payments is None:
+
+        print("❌ Could not load payment file.")
+
+        return False
 
     if payments.empty:
 
         print("❌ Payment file is empty.")
+
+        logger.error("Payment file is empty.")
 
         return False
 
@@ -438,14 +528,32 @@ def validate_input_files():
     print("SMART INPUT VALIDATION")
     print("==============================")
 
+    if not os.path.exists(INPUT_FOLDER):
+
+        print("❌ Input folder not found.")
+
+        logger.error(
+            "Input folder not found."
+        )
+
+        return False
+
+    print("\nFILES INSIDE INPUT FOLDER:")
+
+    print(
+        os.listdir(INPUT_FOLDER)
+    )
+
     invoice_result = process_invoice()
 
     if not invoice_result:
+
         return False
 
     payment_result = process_payment()
 
     if not payment_result:
+
         return False
 
     print("\n==============================")
