@@ -1,48 +1,61 @@
 # 💰 Payment Reconciliation System
 
-An automated Python-based payment reconciliation system that compares invoices with payment records, detects financial exceptions, generates business reports, and provides a Streamlit dashboard for monitoring and investigation.
+An automated Python-based payment reconciliation system that compares invoices with payment records, identifies financial exceptions, generates business reports, and provides a Streamlit dashboard for monitoring.
 
 ## 🎯 Overview
 
-The system automates the reconciliation process between company invoices and payment records.
+The system automates invoice and payment reconciliation for finance teams.
 
-It helps finance teams quickly identify:
+It identifies:
 
-- Matched payments
-- Missing payments
-- Amount mismatches
-- Duplicate payments
-- Unknown invoices
-- Invalid payments
-- High-value financial exceptions
-
-The system also calculates the financial impact of exceptions and generates structured reports for further investigation.
+- ✅ Matched payments
+- ⚠️ Missing payments
+- ⚠️ Amount mismatches
+- ⚠️ Duplicate payments
+- ⚠️ Unknown invoices
+- ⚠️ Invalid payments
+- 🚨 High-value exceptions
 
 ## ✨ Key Features
 
 ### 🧠 Smart Input Validation
 
-Supports different CSV column naming conventions and automatically standardizes supported headers into a consistent format.
+The system accepts common business file formats:
+
+- `.csv`
+- `.xlsx`
+- `.xls`
+
+Invoice and payment files can use different formats.
+
+Example:
+
+    input/
+    ├── invoices.xlsx
+    └── payments.csv
+
+Supported column-name variations are automatically detected and converted into standardized fields.
 
 ### 📊 Data Validation
 
-Validates invoice and payment data by checking:
+Before reconciliation, the system checks for:
 
-- Missing values
+- Missing IDs
 - Duplicate IDs
+- Missing customers
 - Invalid amounts
 - Missing dates
-- Invalid invoice references
+- Unknown invoice references
 
-### 🔍 Automated Reconciliation
+### 🔍 Reconciliation Engine
 
-Invoices and payments are matched using the `invoice_id`.
+Invoices and payments are matched using `invoice_id`.
 
 The system compares invoice and payment amounts and assigns a reconciliation status.
 
-### 🚨 Exception Detection
+### 🚨 Exception Management
 
-Automatically detects and separates:
+Separate reports are generated for:
 
 - Missing Payments
 - Amount Mismatches
@@ -52,7 +65,7 @@ Automatically detects and separates:
 
 ### 💰 Business Reporting
 
-Generates business summaries containing:
+The system generates business metrics including:
 
 - Total records
 - Matched records
@@ -61,29 +74,29 @@ Generates business summaries containing:
 - Exception breakdown
 - Financial impact
 
-### 🚨 High-Value Exception Detection
+### 🚨 High-Value Exceptions
 
-Identifies exceptions above a configurable financial threshold.
+Exceptions above a configurable financial threshold can be identified for priority investigation.
 
 **Current threshold: ₦100,000**
 
-### 📧 Email Alert Automation
+### 📧 Email Alert
 
-Checks for high-value exceptions and can trigger an email alert when significant exceptions are detected.
+The system checks for high-value exceptions and can trigger an email notification when significant financial exceptions are detected.
 
 ### 📈 Streamlit Dashboard
 
-Provides an interactive dashboard for monitoring reconciliation performance, exception breakdowns, financial impact, and high-value exceptions.
+An interactive dashboard provides:
 
-### 📝 Logging
+- Reconciliation KPIs
+- Exception breakdown
+- Financial impact
+- High-value exceptions
+- Investigation insights
 
-Records pipeline activities and execution information using Python logging.
+## 🔄 Workflow
 
-## 🔄 How It Works
-
-The reconciliation workflow is:
-
-    Invoice & Payment CSV Files
+    Invoice & Payment Files
               ↓
     Smart Input Validation
               ↓
@@ -93,47 +106,19 @@ The reconciliation workflow is:
               ↓
     Exception Detection
               ↓
-    Business Analysis
+    Business Reporting
               ↓
-    High-Value Exception Detection
+    High-Value Detection
               ↓
-    Email Alert Check
+    Email Alert
               ↓
-    Final Client Report
+    Final Report
               ↓
     Streamlit Dashboard
 
-The complete pipeline is automated through:
-
-    python run_project.py
-
-## 📊 Project Results
-
-The system was successfully tested using a dataset containing **5,718 records**.
-
-| Metric | Result |
-|---|---:|
-| Total Records | 5,718 |
-| Matched Records | 3,508 |
-| Total Exceptions | 2,210 |
-| Exception Rate | 38.65% |
-| Financial Impact | ₦736,120 |
-
-### Exception Breakdown
-
-| Exception Type | Count |
-|---|---:|
-| Duplicate Payments | 768 |
-| Missing Payments | 713 |
-| Unknown Invoices | 334 |
-| Amount Mismatches | 331 |
-| Invalid Payments | 64 |
-
-These results demonstrate that the system can process transaction records, reconcile payments, identify financial exceptions, calculate financial impact, and generate reports automatically.
-
 ## 📁 Project Structure
 
-    project_2/
+    Project_2/
     │
     ├── input/
     │   ├── invoices.csv
@@ -169,25 +154,75 @@ These results demonstrate that the system can process transaction records, recon
     ├── generate_data.py
     └── README.md
 
-## 📈 Dashboard
+## 📊 Example Results
 
-The Streamlit dashboard provides an interface for reviewing reconciliation results.
+The system was tested with **5,718 reconciliation records**.
 
-It displays:
+| Metric | Result |
+|---|---:|
+| Total Records | 5,718 |
+| Matched | 3,508 |
+| Exceptions | 2,210 |
+| Exception Rate | 38.65% |
+| Financial Impact | ₦736,119.51 |
 
-- Total Records
-- Matched Records
-- Total Exceptions
-- Exception Rate
-- Exception Breakdown
-- Financial Impact
-- High-Value Exceptions
+### Exception Breakdown
 
-Run the dashboard with:
+| Exception Type | Count |
+|---|---:|
+| Duplicate Payments | 768 |
+| Missing Payments | 713 |
+| Unknown Invoices | 334 |
+| Amount Mismatches | 331 |
+| Invalid Payments | 64 |
+
+## ▶️ How to Run
+
+### 1. Activate Virtual Environment
+
+Windows:
+
+    .venv\Scripts\activate
+
+### 2. Add Client Files
+
+Place the invoice and payment files inside:
+
+    input/
+
+Supported formats:
+
+    .csv
+    .xlsx
+    .xls
+
+Example:
+
+    input/
+    ├── invoices.xlsx
+    └── payments.csv
+
+### 3. Run the Complete Pipeline
+
+    python run_project.py
+
+The pipeline automatically executes all reconciliation processes.
+
+### 4. Launch Dashboard
 
     streamlit run reconcilliation_dashbord.py
 
-## 📤 Generated Reports
+## 🛠️ Technologies
+
+- Python
+- Pandas
+- Streamlit
+- Plotly
+- OpenPyXL
+- CSV / Excel
+- Python Logging
+
+## 📋 Generated Reports
 
 The system automatically generates:
 
@@ -202,67 +237,11 @@ The system automatically generates:
 - `high_value_exceptions.csv`
 - `final_reconciliation_report.csv`
 
-## ⚙️ Technologies
-
-- Python
-- Pandas
-- Streamlit
-- Plotly
-- CSV
-- Python Logging
-- Subprocess Automation
-
-## ▶️ How to Run
-
-### 1. Activate the Virtual Environment
-
-Windows:
-
-    .venv\Scripts\activate
-
-### 2. Add Input Files
-
-Place the invoice and payment CSV files inside:
-
-    input/
-    ├── invoices.csv
-    └── payments.csv
-
-The Smart Input Validation module detects supported column variations automatically.
-
-### 3. Run the Complete Pipeline
-
-    python run_project.py
-
-### 4. Run the Dashboard
-
-    streamlit run reconcilliation_dashbord.py
-
-A successful pipeline execution ends with:
-
-    PROJECT 2 COMPLETED
-    All processes executed successfully.
-    Process finished with exit code 0
-
-## 🧪 Testing
-
-The system was tested with:
-
-- Different input record sizes
-- Different supported column names
-- Missing payments
-- Amount mismatches
-- Duplicate payments
-- Unknown invoice references
-- Invalid payment amounts
-
-The complete pipeline successfully finished with **exit code 0**.
-
-## 📌 Project Status
+## ✅ Project Status
 
 **Project 2 — Payment Reconciliation System**
 
-**Status: COMPLETED ✅**
+**Status: Completed ✅**
 
 The system successfully automates:
 
@@ -280,14 +259,8 @@ The system successfully automates:
       ↓
     Dashboard
 
+Built with Python for automated financial reconciliation and exception monitoring.
+
 ## 👨‍💻 Author
 
 **Abubakar Idris Yunusa**
-
-Python Automation Projects
-
-**Project 2 — Payment Reconciliation System**
-
-Built with Python, Pandas, Streamlit, and Plotly.
-
-📍 Kano, Nigeria
